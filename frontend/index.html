@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10111a" />
+  <title>Nova AI — Personal Assistant</title>
+  <meta name="description" content="A personal AI assistant workspace powered by Google Gemini." />
+  <meta property="og:title" content="Nova AI — Personal Assistant" />
+  <meta property="og:description" content="A personal AI assistant workspace powered by Google Gemini." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+      <!-- Nova AI Branding -->
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✦</div>
+        <div>
+          <div class="brand-name">Nova AI</div>
+          <div class="brand-sub">Your personal assistant</div>
+        </div>
+      </div>
+
+      <!-- New Chat Button -->
+      <button type="button" class="new-chat" id="newChat">
+        <span aria-hidden="true">＋</span> New chat
+      </button>
+
+      <!-- Workspace Section -->
+      <nav aria-label="Workspace">
+        <div class="side-label">Workspace</div>
+        <div class="history side-group">
+          <button type="button" class="history-item active" id="assistantNavBtn" aria-current="page">
+            ✧ &nbsp; Assistant
+          </button>
+          <button type="button" class="history-item" id="clearHistory">
+            ◷ &nbsp; Clear current chat
+          </button>
+        </div>
+      </nav>
+
+      <!-- Recent Conversations Section -->
+      <nav aria-label="Recent conversations">
+        <div class="side-label">Recent conversations</div>
+        <div class="history side-group" id="historyList">
+          <div class="history-item history-empty" data-empty>Your chats will appear here</div>
+        </div>
+      </nav>
+
+      <!-- User Profile Section -->
+      <div class="sidebar-bottom">
+        <div class="profile">
+          <div class="avatar" aria-hidden="true">AI</div>
+          <div>
+            <div class="profile-name">Personal Assistant</div>
+            <div class="profile-caption">Gemini-powered experience</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Application Area -->
+    <main class="main">
+      <!-- Header -->
+      <header class="topbar">
+        <div class="top-left">
+          <button
+            type="button"
+            class="mobile-menu"
+            id="menuBtn"
+            aria-label="Open menu"
+            aria-controls="sidebar"
+            aria-expanded="false"
+          >☰</button>
+          <div class="page-title">AI Workspace</div>
+          <span class="model-pill">✦ &nbsp; Gemini connection to be configured</span>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="themeBtn" title="Toggle appearance" aria-label="Toggle appearance">◐</button>
+        </div>
+      </header>
+
+      <!-- Workspace Content -->
+      <section class="content" aria-label="Chat workspace">
+        <!-- Welcome Screen -->
+        <section class="welcome" id="welcome" aria-label="Welcome">
+          <div class="welcome-icon" aria-hidden="true">✦</div>
+          <h1>What can I help you <span class="gradient">with today?</span></h1>
+          <p>Your space to ask questions, explore ideas, learn new things and get help with everyday tasks.</p>
+
+          <!-- Suggested Prompt Cards -->
+          <div class="suggestions" aria-label="Suggested prompts">
+            <button type="button" class="suggestion" data-prompt="Explain a difficult topic in simple words.">
+              <strong>✧ Learn something</strong>
+              <span>Explain a difficult topic in simple words.</span>
+            </button>
+            <button type="button" class="suggestion" data-prompt="Help me plan and organize my day.">
+              <strong>▦ Plan my day</strong>
+              <span>Turn tasks and ideas into a clear plan.</span>
+            </button>
+            <button type="button" class="suggestion" data-prompt="Help me understand and debug a JavaScript concept.">
+              <strong>⌘ Coding help</strong>
+              <span>Understand code and solve programming problems.</span>
+            </button>
+            <button type="button" class="suggestion" data-prompt="Help me brainstorm creative ideas for a project.">
+              <strong>✎ Brainstorm ideas</strong>
+              <span>Explore ideas and find a useful starting point.</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Chat Message Container -->
+        <div
+          class="chat-area"
+          id="chatArea"
+          role="log"
+          aria-live="polite"
+          aria-label="Conversation messages"
+        ></div>
+
+        <!-- Message Composer & Disclaimer -->
+        <div class="composer-wrap">
+          <div class="composer">
+            <textarea
+              id="messageInput"
+              rows="1"
+              maxlength="4000"
+              placeholder="Message Nova AI..."
+              aria-label="Message Nova AI"
+            ></textarea>
+            <div class="composer-bottom">
+              <span class="composer-hint">Enter to send · Shift + Enter for a new line</span>
+              <button type="button" class="send-btn" id="sendBtn" aria-label="Send message" disabled>↑</button>
+            </div>
+          </div>
+          <p class="disclaimer">AI can make mistakes. Check important information from reliable sources.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./script.js"></script>
+</body>
+</html>

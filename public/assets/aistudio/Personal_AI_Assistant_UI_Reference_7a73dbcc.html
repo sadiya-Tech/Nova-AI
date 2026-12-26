@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10111a" />
+  <title>Nova AI — Personal Assistant</title>
+  <style>
+    :root {
+      --bg: #0d0e15;
+      --panel: #141620;
+      --panel-2: #1a1d29;
+      --panel-3: #202433;
+      --border: rgba(255,255,255,.085);
+      --text: #f4f5fb;
+      --muted: #9a9fb2;
+      --accent: #8b7cff;
+      --accent-2: #5d8dff;
+      --user: #343052;
+      --assistant: #191c28;
+      --shadow: 0 18px 60px rgba(0,0,0,.32);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 270px 1fr; }
+    .sidebar {
+      background: #11131c; border-right: 1px solid var(--border); padding: 22px 16px;
+      display: flex; flex-direction: column; gap: 22px;
+    }
+    .brand { display:flex; align-items:center; gap:11px; padding: 2px 8px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 13px; display:grid; place-items:center;
+      background: linear-gradient(135deg, #9a7cff, #568dff); box-shadow: 0 8px 24px #7668ff38;
+      font-weight: 800; font-size: 18px;
+    }
+    .brand-name { font-size: 17px; font-weight: 750; letter-spacing: -.4px; }
+    .brand-sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .new-chat {
+      border: 1px solid #7568df80; color: white; background: linear-gradient(110deg,#7667e9,#587fe9);
+      border-radius: 12px; padding: 12px 14px; display:flex; align-items:center; gap:10px;
+      font-weight: 650; box-shadow: 0 8px 25px #6258df25;
+    }
+    .side-label { color: #777e94; text-transform: uppercase; font-size: 10px; font-weight: 750; letter-spacing: 1.3px; padding: 0 10px; }
+    .history { display:flex; flex-direction:column; gap:5px; }
+    .history-item {
+      color: #b9bdcc; border: 0; background: transparent; text-align:left; padding: 10px 11px;
+      border-radius: 10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px;
+    }
+    .history-item:hover, .history-item.active { background: var(--panel-3); color: white; }
+    .sidebar-bottom { margin-top:auto; border-top:1px solid var(--border); padding-top:15px; }
+    .profile { display:flex; align-items:center; gap:10px; padding:8px; }
+    .avatar { width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#30354a;color:#d9d5ff;font-size:12px;font-weight:800; }
+    .profile-name { font-size:13px;font-weight:650; }
+    .profile-caption { font-size:11px;color:var(--muted);margin-top:2px; }
+    .main { min-width:0; display:flex; flex-direction:column; min-height:100vh; }
+    .topbar {
+      height:72px; display:flex; align-items:center; justify-content:space-between; padding:0 30px;
+      border-bottom:1px solid var(--border); background:rgba(13,14,21,.78); backdrop-filter: blur(16px);
+    }
+    .top-left { display:flex;align-items:center;gap:12px; }
+    .mobile-menu { display:none; border:0;background:transparent;color:white;font-size:21px; }
+    .page-title { font-weight:700;font-size:14px; }
+    .model-pill { color:#c8c2ff;background:#7162d51c;border:1px solid #8b7cff45;padding:7px 10px;border-radius:999px;font-size:11px; }
+    .top-actions { display:flex;align-items:center;gap:10px; }
+    .icon-btn { border:1px solid var(--border);background:var(--panel);color:#c5c8d5;border-radius:10px;width:36px;height:36px; }
+    .content { flex:1; width:min(900px,100%); margin:0 auto; padding:38px 28px 22px; display:flex; flex-direction:column; }
+    .welcome { text-align:center; margin:auto auto 28px; width:100%; }
+    .welcome-icon {
+      width:58px;height:58px;margin:0 auto 18px;border-radius:20px;display:grid;place-items:center;
+      background:linear-gradient(145deg,#292347,#1d3154);border:1px solid #8b7cff55;font-size:25px;
+      box-shadow:0 12px 35px #6558e52b;
+    }
+    h1 { margin:0; font-size:clamp(27px,4vw,38px); letter-spacing:-1.3px; }
+    .gradient { background:linear-gradient(90deg,#b6a5ff,#7daaff);-webkit-background-clip:text;background-clip:text;color:transparent; }
+    .welcome p { color:var(--muted);font-size:14px;line-height:1.7;margin:12px auto 0;max-width:510px; }
+    .suggestions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:650px;margin:28px auto 0; }
+    .suggestion {
+      text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:15px;
+      color:#e6e7f0;transition:.2s;
+    }
+    .suggestion:hover { border-color:#8274e877;transform:translateY(-2px);background:#1a1d2a; }
+    .suggestion strong { display:block;font-size:13px;margin-bottom:6px; }
+    .suggestion span { color:var(--muted);font-size:11px;line-height:1.5; }
+    .chat-area { display:none; flex-direction:column; gap:17px; padding:10px 0 24px; }
+    .message { display:flex;gap:11px;align-items:flex-start;max-width:88%; }
+    .message.user { margin-left:auto;flex-direction:row-reverse; }
+    .message-avatar { flex:0 0 31px;width:31px;height:31px;border-radius:11px;display:grid;place-items:center;background:#28243f;color:#c9bdff;font-size:12px;font-weight:800; }
+    .message.user .message-avatar { background:#34466a;color:#d7e6ff; }
+    .bubble { background:var(--assistant);border:1px solid var(--border);padding:12px 15px;border-radius:4px 15px 15px 15px;font-size:13px;line-height:1.7;color:#e6e8f1;white-space:pre-wrap;overflow-wrap:anywhere; }
+    .message.user .bubble { background:var(--user);border-color:#8c7cff30;border-radius:15px 4px 15px 15px; }
+    .typing { color:var(--muted);font-size:12px;padding:3px 0; }
+    .composer-wrap { width:min(760px,100%);margin:0 auto 4px; }
+    .composer {
+      background:#191c28;border:1px solid #34384b;border-radius:18px;padding:12px 13px 10px;
+      box-shadow:var(--shadow);transition:border-color .2s;
+    }
+    .composer:focus-within { border-color:#8b7cff99; }
+    textarea {
+      width:100%;resize:none;min-height:48px;max-height:170px;border:0;outline:0;background:transparent;
+      color:var(--text);font-size:14px;line-height:1.6;padding:5px 4px;
+    }
+    textarea::placeholder { color:#777e91; }
+    .composer-bottom { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+    .composer-hint { color:#737b90;font-size:10px; }
+    .send-btn {
+      border:0;border-radius:11px;width:38px;height:38px;color:white;font-size:16px;
+      background:linear-gradient(135deg,#8b7cff,#578cff);box-shadow:0 5px 18px #7167ed45;
+    }
+    .send-btn:disabled { opacity:.45;cursor:not-allowed; }
+    .disclaimer { text-align:center;color:#697187;font-size:10px;line-height:1.5;margin:12px 10px 0; }
+    .toast { position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#292d3b;color:#fff;padding:10px 15px;border-radius:10px;font-size:12px;box-shadow:var(--shadow);display:none; }
+    @media(max-width:760px) {
+      .app { grid-template-columns:1fr; }
+      .sidebar { position:fixed;z-index:5;inset:0 auto 0 0;width:270px;transform:translateX(-100%);transition:transform .25s;box-shadow:var(--shadow); }
+      .sidebar.open { transform:translateX(0); }
+      .mobile-menu { display:block; }
+      .topbar { height:62px;padding:0 16px; }
+      .content { padding:28px 16px 18px; }
+      .suggestions { grid-template-columns:1fr; }
+      .message { max-width:96%; }
+      .model-pill { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">✦</div>
+        <div><div class="brand-name">Nova AI</div><div class="brand-sub">Your personal assistant</div></div>
+      </div>
+      <button class="new-chat" id="newChat"><span>＋</span> New chat</button>
+      <div>
+        <div class="side-label">Workspace</div>
+        <div class="history" style="margin-top:9px">
+          <button class="history-item active">✧ &nbsp; Assistant</button>
+          <button class="history-item" id="clearHistory">◷ &nbsp; Clear current chat</button>
+        </div>
+      </div>
+      <div>
+        <div class="side-label">Recent conversations</div>
+        <div class="history" id="historyList" style="margin-top:9px">
+          <div class="history-item" style="color:#777e91;cursor:default">Your chats will appear here</div>
+        </div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="profile"><div class="avatar">AI</div><div><div class="profile-name">Personal Assistant</div><div class="profile-caption">Gemini-powered experience</div></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button>
+          <div class="page-title">AI Workspace</div>
+          <span class="model-pill">✦ &nbsp; Gemini connection to be configured</span>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="themeBtn" title="Toggle appearance" aria-label="Toggle appearance">◐</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon">✦</div>
+          <h1>What can I help you <span class="gradient">with today?</span></h1>
+          <p>Your space to ask questions, explore ideas, learn new things and get help with everyday tasks.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Explain a difficult topic in simple words."><strong>✧ Learn something</strong><span>Explain a difficult topic in simple words.</span></button>
+            <button class="suggestion" data-prompt="Help me plan and organize my day."><strong>▦ Plan my day</strong><span>Turn tasks and ideas into a clear plan.</span></button>
+            <button class="suggestion" data-prompt="Help me understand and debug a JavaScript concept."><strong>⌘ Coding help</strong><span>Understand code and solve programming problems.</span></button>
+            <button class="suggestion" data-prompt="Help me brainstorm creative ideas for a project."><strong>✎ Brainstorm ideas</strong><span>Explore ideas and find a useful starting point.</span></button>
+          </div>
+        </div>
+
+        <div class="chat-area" id="chatArea" aria-live="polite"></div>
+
+        <div class="composer-wrap">
+          <div class="composer">
+            <textarea id="messageInput" rows="1" placeholder="Message Nova AI..." aria-label="Message Nova AI"></textarea>
+            <div class="composer-bottom">
+              <span class="composer-hint">Enter to send · Shift + Enter for a new line</span>
+              <button class="send-btn" id="sendBtn" aria-label="Send message">↑</button>
+            </div>
+          </div>
+          <div class="disclaimer">AI can make mistakes. Check important information from reliable sources.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // UI preview only: connect this interface to your secure backend in a later development stage.
+    const input = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const chatArea = document.getElementById('chatArea');
+    const welcome = document.getElementById('welcome');
+    const historyList = document.getElementById('historyList');
+    const toast = document.getElementById('toast');
+    let conversation = [];
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.style.display = 'block';
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.style.display = 'none', 2600);
+    }
+    function addMessage(role, text) {
+      const row = document.createElement('div');
+      row.className = `message ${role}`;
+      const avatar = document.createElement('div');
+      avatar.className = 'message-avatar';
+      avatar.textContent = role === 'user' ? 'You' : '✦';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = text;
+      row.append(avatar, bubble);
+      chatArea.appendChild(row);
+      chatArea.scrollTop = chatArea.scrollHeight;
+      return row;
+    }
+    function submitMessage(value = input.value) {
+      const text = value.trim();
+      if (!text) return;
+      welcome.style.display = 'none';
+      chatArea.style.display = 'flex';
+      addMessage('user', text);
+      conversation.push({ role: 'user', text });
+      input.value = '';
+      input.style.height = 'auto';
+      const preview = addMessage('assistant', 'This is a UI preview. Connect the Gemini API through a secure backend to enable real AI responses.');
+      conversation.push({ role: 'assistant', text: 'Preview response' });
+      updateHistory(text);
+    }
+    function updateHistory(firstMessage) {
+      if (historyList.querySelector('[data-empty]')) historyList.innerHTML = '';
+      const item = document.createElement('button');
+      item.className = 'history-item';
+      item.textContent = '◷  ' + firstMessage.slice(0, 28) + (firstMessage.length > 28 ? '…' : '');
+      item.addEventListener('click', () => showToast('Conversation history storage will be added in a later stage.'));
+      historyList.prepend(item);
+    }
+    sendBtn.addEventListener('click', () => submitMessage());
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitMessage(); }
+    });
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 170) + 'px';
+    });
+    document.querySelectorAll('.suggestion').forEach(button => {
+      button.addEventListener('click', () => submitMessage(button.dataset.prompt));
+    });
+    document.getElementById('newChat').addEventListener('click', () => {
+      conversation = [];
+      chatArea.innerHTML = '';
+      chatArea.style.display = 'none';
+      welcome.style.display = 'block';
+      input.value = '';
+      document.getElementById('sidebar').classList.remove('open');
+    });
+    document.getElementById('clearHistory').addEventListener('click', () => {
+      historyList.innerHTML = '<div class="history-item" data-empty style="color:#777e91;cursor:default">Your chats will appear here</div>';
+      showToast('Preview history cleared.');
+    });
+    document.getElementById('menuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('open');
+    });
+    document.getElementById('themeBtn').addEventListener('click', () => showToast('This preview uses the dark theme.'));
+  </script>
+</body>
+</html>
